@@ -6,7 +6,7 @@
   <title>拆个快递</title>
   <link rel="icon" href="data:,">
   <style>
-/* 拆个快递 core=fe8589fd5875 target=web */
+/* 拆个快递 core=7d7ab6e31a74 target=web */
 * {
   box-sizing: border-box;
   user-select: none;
@@ -32,17 +32,30 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 12px 0 12px;
-  padding-top: calc(12px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
-  padding-bottom: calc(10px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+  padding: 12px 0 10px;
+}
+
+@supports (padding-top: env(safe-area-inset-top)) {
+  body {
+    padding-top: calc(12px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
+    padding-bottom: calc(10px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+  }
 }
 
 body.platform-xhs {
-  padding-top: 48px;
-  padding-top: var(--content-top, 48px);
+  padding-top: 54px;
+  padding-top: var(--content-top, 54px);
 }
 
+@supports (padding-top: env(safe-area-inset-top)) {
+  body.platform-xhs {
+    padding-top: var(--content-top, calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 4px));
+  }
+}
+
+.top-shell,
 header,
+.tools,
 nav,
 button,
 aside {
@@ -50,10 +63,24 @@ aside {
   align-items: center;
 }
 
-header {
+.top-shell {
   width: 96%;
   max-width: 940px;
   padding: 0 6px;
+  flex-wrap: wrap;
+}
+
+.top-shell:before {
+  content: '';
+  order: 3;
+  flex: 0 0 100%;
+  height: 0;
+}
+
+header {
+  order: 1;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 header > * + * {
@@ -105,11 +132,16 @@ button {
   font: 600 15px system-ui, sans-serif;
 }
 
-header button {
+.tools {
+  order: 2;
+  flex-shrink: 0;
+}
+
+.tools button {
   color: #4b3c2f;
 }
 
-header > button + button {
+.tools > button + button {
   margin-left: 0;
 }
 
@@ -143,11 +175,12 @@ svg {
 }
 
 section {
+  order: 4;
   display: flex;
   padding: 3px;
   background: rgba(152, 125, 96, 0.18);
   border-radius: 20px;
-  margin-top: 6px;
+  margin: 6px auto 0;
 }
 
 section > button + button {
@@ -169,6 +202,44 @@ section button[aria-pressed="true"] {
   background: #fffdf9;
   color: #b54516;
   box-shadow: 0 2px 6px rgba(84, 54, 29, 0.13);
+}
+
+body.platform-xhs .top-shell {
+  max-width: 560px;
+}
+
+body.platform-xhs .top-shell:before {
+  display: none;
+}
+
+body.platform-xhs header {
+  order: 1;
+  flex: 0 0 100%;
+  min-height: 38px;
+  min-height: var(--header-h, 38px);
+  padding-right: 112px;
+  padding-right: var(--capsule-reserve, 112px);
+}
+
+body.platform-xhs section {
+  order: 2;
+  margin: 10px 0 0;
+  flex-shrink: 0;
+}
+
+body.platform-xhs section button {
+  width: 92px;
+}
+
+body.platform-xhs .tools {
+  order: 3;
+  margin-top: 10px;
+  margin-left: auto;
+}
+
+body.platform-xhs .tools button {
+  width: 40px;
+  height: 40px;
 }
 
 main {
@@ -319,9 +390,13 @@ nav svg {
     font-size: 11px;
     padding: 3px 8px;
   }
-  header button {
+  .tools button {
     width: 42px;
     height: 42px;
+  }
+  body.platform-xhs .tools button {
+    width: 40px;
+    height: 40px;
   }
   .open-tip {
     font-size: 12px;
@@ -362,6 +437,17 @@ nav svg {
   section button {
     height: 28px;
   }
+  body.platform-xhs section,
+  body.platform-xhs .tools {
+    margin-top: 8px;
+  }
+  body.platform-xhs section button {
+    height: 30px;
+  }
+  body.platform-xhs .tools button {
+    width: 38px;
+    height: 38px;
+  }
 }
 
 @media (max-height: 670px) {
@@ -383,7 +469,14 @@ nav svg {
   }
   body {
     padding-bottom: 6px;
-    padding-bottom: calc(6px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+  }
+}
+
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  @media (max-height: 650px) {
+    body {
+      padding-bottom: calc(6px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+    }
   }
 }
 
@@ -391,8 +484,12 @@ nav svg {
   header > * + * {
     margin-left: 4px;
   }
-  header > button + button {
-    margin-left: 0;
+  body.platform-xhs section button {
+    width: 84px;
+  }
+  body.platform-xhs .tools button {
+    width: 38px;
+    height: 38px;
   }
   nav button {
     font-size: 10px;
@@ -408,35 +505,40 @@ nav svg {
 </style>
 </head>
 <body class="platform-web">
-  <header>
-    <svg class="brand-icon" viewBox="0 0 28 28" aria-hidden="true">
-      <path fill="#ff7836" d="M2 8L14 2 26 8V21L14 27 2 21Z"/>
-      <path d="M2 8L14 14 26 8M14 14V27M8 5L20 11V16"/>
-    </svg>
-    <b>拆个快递</b>
-    <span id="pile-pill" aria-live="polite">本堆 0/7</span>
-    <button id="sound" type="button" aria-label="声音" aria-pressed="true">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M3 9H7L12 5V19L7 15H3ZM16 8Q20 12 16 16M19 5Q26 12 19 19"/>
+  <div class="top-shell">
+    <header>
+      <svg class="brand-icon" viewBox="0 0 28 28" aria-hidden="true">
+        <path fill="#ff7836" d="M2 8L14 2 26 8V21L14 27 2 21Z"/>
+        <path d="M2 8L14 14 26 8M14 14V27M8 5L20 11V16"/>
       </svg>
-    </button>
-    <button id="buzz" type="button" aria-label="震动" aria-pressed="true">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <rect x="7" y="3" width="10" height="18" rx="2"/>
-        <path d="M4 8V16M1 10V14M20 8V16M23 10V14M11 18H13"/>
-      </svg>
-    </button>
-    <button id="reset" type="button" aria-label="重新拆">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M4 4V10H10M4 10A8.5 8.5 0 1 1 5 17"/>
-      </svg>
-    </button>
-  </header>
+      <b>拆个快递</b>
+      <span id="pile-pill" aria-live="polite">本堆 0/7</span>
+    </header>
 
-  <section aria-label="玩法">
-    <button type="button" aria-pressed="true">解压模式</button>
-    <button type="button" aria-pressed="false">真实模式</button>
-  </section>
+    <div class="tools" aria-label="快捷工具">
+      <button id="sound" type="button" aria-label="声音" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 9H7L12 5V19L7 15H3ZM16 8Q20 12 16 16M19 5Q26 12 19 19"/>
+        </svg>
+      </button>
+      <button id="buzz" type="button" aria-label="震动" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="7" y="3" width="10" height="18" rx="2"/>
+          <path d="M4 8V16M1 10V14M20 8V16M23 10V14M11 18H13"/>
+        </svg>
+      </button>
+      <button id="reset" type="button" aria-label="重新拆">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 4V10H10M4 10A8.5 8.5 0 1 1 5 17"/>
+        </svg>
+      </button>
+    </div>
+
+    <section aria-label="玩法">
+      <button type="button" aria-pressed="true">解压模式</button>
+      <button type="button" aria-pressed="false">真实模式</button>
+    </section>
+  </div>
 
   <main>
     <canvas width="1200" height="1590" tabindex="0" aria-label="按箭头方向拖动，或按住下方向键"></canvas>
@@ -505,7 +607,7 @@ nav svg {
   </nav>
 
   <script>
-/* 拆个快递 core=fe8589fd5875 target=web */
+/* 拆个快递 core=7d7ab6e31a74 target=web */
 (function (global) {
   'use strict';
 
